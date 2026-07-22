@@ -1,0 +1,14 @@
+# Cloned upstream doc repos — reproducible via scripts/, not worth versioning
+corpus/raw/
+
+# Extracted plain text — regenerable from raw
+corpus/text/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets
+.env
