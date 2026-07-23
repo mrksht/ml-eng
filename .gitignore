@@ -7,6 +7,9 @@ corpus/text/
 # Chunked JSONL — regenerable from corpus/text via scripts/chunk.py
 corpus/chunks/
 
+# Embedding vectors — regenerable from corpus/chunks via scripts/embed.py
+corpus/embeddings/
+
 # Python
 __pycache__/
 *.pyc

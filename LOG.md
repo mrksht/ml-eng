@@ -85,3 +85,34 @@ Format:
   plus a parallel list of chunk_ids, or one file that keeps both together. Decide API vs.
   local at the start of that session, not before: API is faster to get working, local is
   free and offline. Either is fine for 1,871 chunks; don't overthink it.
+
+---
+
+## 2026-07-24 — Session 4
+
+- **Did:** Set up `.venv` (project has no shared Python env yet — worth doing before the
+  dependency list grows through the rest of Phase 1-2) and `requirements.txt`
+  (`sentence-transformers`, `numpy`). Chose **local embeddings over a hosted API** —
+  free, no key to manage, no rate limit to think about, and 1,871 chunks encodes in ~6s
+  on CPU so speed was never the bottleneck. Model: `all-MiniLM-L6-v2` (384-dim).
+  Wrote `scripts/embed.py`: reads the chunk JSONL, encodes every chunk's `text` in
+  batches, writes `corpus/embeddings/react.npy` (the vectors) and
+  `corpus/embeddings/react.ids.jsonl` (parallel `chunk_id`/`doc_id` list, same row order).
+  Ran it: **shape (1871, 384)** — exactly the chunk count and the model's output size.
+  Added `corpus/embeddings/` to `.gitignore`, same reasoning as `chunks/` — regenerable,
+  and vectors are pure binary noise in a diff, no reason to version them.
+- **Broke:** Nothing, but one thing worth remembering: **every vector has norm 1.0** —
+  this model outputs pre-normalized embeddings. That means cosine similarity in the
+  search script is just a plain dot product, no separate normalization step needed.
+  Spot-checked row 500 by hand: its `chunk_id` exists in the chunks file, its `doc_id`
+  matches, and the vector/id arrays are the same length — lockstep looks solid, not just
+  shape-matching.
+  Never did eyeball the mid-code-block chunk ugliness flagged last session. Deferring
+  again, on purpose — it's still a "confirm and move on" task, not urgent, and embeddings
+  were the higher-value use of the hour.
+- **Next:** Search. Write `scripts/search.py`: embed a question with the same model,
+  compute the dot product against all 1,871 vectors (they're normalized, so dot product
+  *is* cosine similarity), and return the top-k chunk_ids sorted by score. Print the
+  matched chunk text and doc_id so results are eyeball-able, not just numbers. Try 5-10
+  real questions about React and see whether the top hit is actually relevant — this is
+  the first moment the system does something recognizable as "search."
