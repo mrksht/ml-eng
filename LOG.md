@@ -59,3 +59,29 @@ Format:
   from session 6 to session 9. The multi-source vocabulary-collision payoff only matters once
   I can *measure* the confusion, which is week 5 at the earliest. 178 docs is enough to build
   the entire pipeline on.
+
+---
+
+## 2026-07-23 — Session 3
+
+- **Did:** Wrote `scripts/chunk.py` — fixed-size sliding window over each doc's raw
+  characters (2000-char chunks, 300-char overlap, no sentence/markdown awareness).
+  Every chunk carries `doc_id`, `title`, `position`, and `start_char` forward from the
+  manifest so it can always be traced back to its source document.
+  Ran it on the React manifest: **178 docs → 1,871 chunks (~10.5 chunks/doc)**.
+  Verified the overlap is exact — the last 300 chars of one chunk match the first 300
+  of the next, byte-for-byte — and start_char values (0, 1700, ...) confirm the window
+  math (2000 - 300 = 1700 step).
+  Added `corpus/chunks/` to `.gitignore` before committing anything — it's regenerable
+  from `corpus/text/` via this script, same as `corpus/raw/` and `corpus/text/` already are,
+  and with 15% overlap by design it would otherwise bloat a public repo with duplicated text.
+- **Broke:** Nothing — the sanity checks (chunk count in expected range, exact overlap
+  match) both passed on the first run. Haven't yet eyeballed chunks that land mid-code-block
+  or mid-table, which is the ugliness I expect to find (fixed-size splitting doesn't know
+  what a code fence is). Worth a quick look next session before moving on to embeddings.
+- **Next:** Embeddings. Write `scripts/embed.py`: read `corpus/chunks/react.jsonl`, call an
+  embedding model (hosted API or local `sentence-transformers`) on each chunk's `text`, and
+  save the resulting vectors to disk alongside their `chunk_id` — probably a `.npy` array
+  plus a parallel list of chunk_ids, or one file that keeps both together. Decide API vs.
+  local at the start of that session, not before: API is faster to get working, local is
+  free and offline. Either is fine for 1,871 chunks; don't overthink it.

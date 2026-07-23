@@ -4,6 +4,9 @@ corpus/raw/
 # Extracted plain text — regenerable from raw
 corpus/text/
 
+# Chunked JSONL — regenerable from corpus/text via scripts/chunk.py
+corpus/chunks/
+
 # Python
 __pycache__/
 *.pyc
