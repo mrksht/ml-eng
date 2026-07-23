@@ -40,10 +40,20 @@ def main() -> None:
     parser.add_argument("source", help="short name for this source, e.g. 'react'")
     parser.add_argument("root", type=pathlib.Path, help="directory of markdown files")
     parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument(
+        "--include",
+        nargs="*",
+        default=None,
+        metavar="DIR",
+        help="only ingest files under these top-level subdirectories, e.g. reference learn",
+    )
     parser.add_argument("--out", type=pathlib.Path, default=pathlib.Path("corpus/text"))
     args = parser.parse_args()
 
     files = sorted(p for p in args.root.rglob("*.md") if p.is_file())
+    if args.include:
+        allowed = set(args.include)
+        files = [p for p in files if p.relative_to(args.root).parts[0] in allowed]
     if args.limit:
         files = files[: args.limit]
 
