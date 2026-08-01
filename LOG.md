@@ -116,3 +116,37 @@ Format:
   matched chunk text and doc_id so results are eyeball-able, not just numbers. Try 5-10
   real questions about React and see whether the top hit is actually relevant — this is
   the first moment the system does something recognizable as "search."
+
+---
+
+## 2026-07-24 — Session 5
+
+- **Did:** Wrote `scripts/search.py`. Embeds the query with the same model as `embed.py`
+  (has to be the same model — two different embedding models don't share a number space),
+  scores all 1,871 chunks with one `vectors @ query_vector` matrix-vector multiply, sorts,
+  prints top-k with doc_id and a text preview so results are eyeball-able, not just scores.
+  Ran three real questions:
+  - **"how do I memoize an expensive calculation"** → top hit `useMemo` (score 0.494).
+    Exactly right.
+  - **"what is a ref"** → top hit `learn/referencing-values-with-refs` (score 0.513).
+    Exactly right, and #2/#3 (eslint ref rule, useImperativeHandle) are legitimately
+    related too.
+  - **"how do I center a div with flexbox"** → all 5 top hits were `ViewTransition` docs.
+    **Wrong** — there's no CSS layout guide in this corpus, so there's no correct answer
+    to retrieve, but the system doesn't know that. It matched on raw CSS text
+    (`display: flex`, `align-items: center`) that happens to appear in an unrelated
+    animation-API page, and returned it with a normal-looking score. Nothing in the
+    output distinguishes this from a real answer.
+- **Broke:** Nothing crashed, but Q3 is the important finding: **the system has no way
+  to say "I don't know."** It always returns something, and a wrong answer looks exactly
+  as confident as a right one when you're just reading text. This is *the* concrete case
+  for why Phase 1 needs a labeled eval set instead of trusting eyeballed results — reading
+  these three outputs cold, all three look plausible. Only knowing the right answer in
+  advance caught #3. At any real scale you can't eyeball your way to knowing what's broken.
+- **Next:** Build the labeled eval set (Phase 1, weeks 3-4 of the plan). Write 60-100
+  question/answer pairs by hand in a JSONL file — for each, the question, the ideal
+  answer, and which doc_id(s) should have been retrieved. Include some deliberately
+  unanswerable questions like today's flexbox one, so the eval set can measure whether
+  the system (eventually) knows to say "not in this corpus" instead of confidently
+  guessing. Put this file somewhere NOT gitignored — probably `eval/qa.jsonl` — since
+  it's hand-written and the single most valuable, least regenerable artifact in the repo.
