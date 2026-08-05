@@ -150,3 +150,30 @@ Format:
   the system (eventually) knows to say "not in this corpus" instead of confidently
   guessing. Put this file somewhere NOT gitignored — probably `eval/qa.jsonl` — since
   it's hand-written and the single most valuable, least regenerable artifact in the repo.
+
+---
+
+## 2026-08-05 — Session 6 (scaffolding, list itself still to come)
+
+- **Did:** Between sessions, spot-checked `search.py` with "how do I use useEffect"
+  (top hit `useEffect`, score 0.6415 — best score seen so far). Then set up the eval
+  set infrastructure ahead of actually writing the 60-100 questions:
+  - `eval/README.md` — schema (`question`, `answer`, `doc_ids`, `answerable`) and rules
+    (grade from memory only, ~10-15% should be unanswerable negatives).
+  - `eval/qa.jsonl` — seeded with 4 real rows, not placeholders: the useMemo, ref, and
+    useEffect queries already verified correct in sessions 5-6, plus the flexbox
+    query already verified as a correct-to-reject negative. These count toward the
+    60-100, not thrown away.
+  - `scripts/validate_eval.py` — checks schema types, flags duplicate questions
+    (case/whitespace-insensitive), and confirms every `doc_id` referenced actually
+    exists in `corpus/text/react.manifest.jsonl`. Deliberately tested against bad
+    input (wrong type, nonexistent doc_id, near-duplicate question) before trusting
+    it — all three caught correctly, non-zero exit on failure.
+  - Confirmed `eval/` is NOT in `.gitignore` — everything else under active development
+    is regenerable and ignored; this is the one artifact that has to be committed.
+- **Broke:** Nothing. This was infrastructure, not the actual eval-writing work.
+- **Next:** Actually write the questions. Run `python3 scripts/validate_eval.py eval/qa.jsonl`
+  after every batch, not just at the end — catching a typo'd doc_id on question 12 is
+  cheap; catching it on question 90 means re-checking everything written since. Budget
+  several sessions for this, not one. No shortcuts here — this is the file the whole
+  measurement layer depends on.
