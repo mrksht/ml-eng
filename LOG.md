@@ -177,3 +177,31 @@ Format:
   cheap; catching it on question 90 means re-checking everything written since. Budget
   several sessions for this, not one. No shortcuts here — this is the file the whole
   measurement layer depends on.
+
+---
+
+## 2026-08-05 — Session 7
+
+- **Did:** Wrote the remaining eval questions across three batches (19 → 33 → 48 → 62),
+  validating after each with `scripts/validate_eval.py` rather than waiting until the end.
+  **62 questions total, 53 answerable / 9 unanswerable (15%), clears the 60-question floor.**
+  Early negatives (Node/Express, PostgreSQL) had zero vocabulary overlap with the corpus —
+  easy mode, wouldn't actually stress-test retrieval. Checked this directly: grepped the
+  corpus for terms from later negatives (`addEventListener`, `localStorage`,
+  `IntersectionObserver`, `async function`, `try {`) and confirmed real overlap (1-36
+  files each), so those negatives are genuine traps like the original flexbox case, not
+  just off-topic questions. Spot-checked several new questions against `search.py`:
+  most retrieve their target doc cleanly, but conceptual questions with no API name to
+  anchor on ("does re-render rebuild the whole DOM" -> `render-and-commit`) score close
+  to competing docs (0.688 vs 0.697 for the wrong top hit) — a real near-miss, kept as-is
+  since that's exactly the kind of case recall@k is meant to catch, not something to fix
+  by rewording the question to be easier.
+- **Broke:** Nothing broke; this was straight writing + validation, no code changes.
+- **Next:** Phase 1, week 5 — the scoring harness itself. Write `scripts/eval.py`: for
+  every row in `eval/qa.jsonl`, run `search.py`'s retrieval logic, check whether the
+  labeled `doc_ids` appear in the top-k results (recall@k), and for unanswerable rows,
+  check whether the system's top score is low enough to distinguish "no good match"
+  from a real hit (may need a score threshold — this is itself worth treating as a
+  measured decision, not a guess). Print one scorecard: recall@5, recall@1, and how
+  many unanswerable questions got a suspiciously confident top score. This is the
+  moment "looks right" becomes an actual number.
