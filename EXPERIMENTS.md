@@ -11,4 +11,4 @@ Rules:
 
 | # | Date | Experiment | Hypothesis | recall@5 | MRR | Judge | Cost/query | p95 latency | Verdict |
 |---|------|-----------|-----------|----------|-----|-------|-----------|-------------|---------|
-| — | — | *baseline goes here in week 2* | — | — | — | — | — | — | — |
+| 1 | 2026-08-12 | Naive baseline: fixed 2000-char chunks, all-MiniLM-L6-v2, raw cosine, no generation yet | Establish a starting number before any deliberate improvement | 0.906 (48/53) | — (not yet computed) | n/a — no generation step yet | n/a | n/a | **Keep as baseline.** recall@1 = 0.547 (29/53) — best guess wrong nearly half the time even though the right doc is almost always in top-5. Separate finding: top similarity score does NOT reliably separate answerable from unanswerable questions — unanswerable max score (0.729) exceeds answerable mean (0.601); no clean threshold exists. A score-only "I don't know" gate will not work as designed; needs a different signal (e.g. score margin between #1 and #2, or an LLM-judge pass) — deferred, not solved here. |

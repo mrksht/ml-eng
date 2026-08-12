@@ -205,3 +205,38 @@ Format:
   measured decision, not a guess). Print one scorecard: recall@5, recall@1, and how
   many unanswerable questions got a suspiciously confident top score. This is the
   moment "looks right" becomes an actual number.
+
+---
+
+## 2026-08-12 — Session 8
+
+- **Did:** Built `scripts/eval.py` incrementally, verifying each piece before adding
+  the next: CLI skeleton -> load eval set -> load the retrieval index (reused
+  `search.py`'s vectors/ids/chunks loading pattern) -> batch-embed all 62 questions
+  at once (`(62, 384)`) -> score every question against every chunk in a single
+  matmul (`query_vectors @ vectors.T` -> `(62, 1871)`) -> loop, compute recall@1 and
+  recall@5, and separately track top-scores for answerable vs. unanswerable questions.
+  Hit a `ModuleNotFoundError: No module named 'numpy'` from forgetting to activate
+  `.venv` in a fresh terminal — confirmed via `which python3` that it was silently
+  running system Python instead. Recorded the baseline in `EXPERIMENTS.md` (row 1).
+  **First real numbers: recall@1 = 0.547 (29/53), recall@5 = 0.906 (48/53).**
+- **Broke:** Nothing crashed, but the confidence-threshold idea from the plan doesn't
+  work. Unanswerable questions' top scores go as high as 0.729, while answerable
+  (correct) questions can score as low as 0.430 — the two distributions overlap
+  heavily, with unanswerable's max exceeding answerable's *mean* (0.601). There is no
+  score cutoff that catches bad answers without also rejecting good ones: at the
+  midpoint threshold, 1/9 unanswerable questions still slip through while 16/53
+  correct answers get wrongly flagged as "no match." **A raw similarity score cannot,
+  by itself, distinguish "found it" from "confidently guessed."** Logged as a finding,
+  not fixed — the actual fix (score margin between #1 and #2, or an LLM-judge pass)
+  is deferred rather than bolted on reflexively.
+  Also flagged for later, not investigated now: `useCallback` and `passing-props-to-a-component`
+  missed entirely out of top-5 despite being direct, well-named API docs — worth a
+  closer look in Phase 3, possibly a chunking issue rather than an embedding one.
+- **Next:** Week 6 — wire in actual generation. Take the top-k retrieved chunks for a
+  question, build a prompt (question + chunk texts), call an LLM, get a real answer
+  back. This is the first end-to-end "ask a question, get prose back" moment — everything
+  before this was retrieval only. Decide API vs. local LLM at the start of that session.
+  After that: an LLM-judge pass (week 6 of the plan) to score answer quality against
+  the eval set's labeled answers, and start on the confidence-signal problem this
+  session surfaced.
